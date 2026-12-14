@@ -253,6 +253,7 @@ fn absorb_line(line: &str, session: &mut Session) {
         || line.contains("\"model\"")
         || line.contains("\"USER_INPUT\"")
         || line.contains("\"PLANNER_RESPONSE\"")
+        || line.contains("\"session_meta\"")
         || (session.cwd.is_none() && line.contains("\"cwd\""));
     if !interesting || line.contains("\"isSidechain\":true") {
         return;
@@ -262,6 +263,10 @@ fn absorb_line(line: &str, session: &mut Session) {
         return;
     }
     if let Ok(value) = serde_json::from_str::<Value>(line) {
+        if value["type"] == "session_meta" && value["payload"]["source"]["subagent"].is_object() {
+            session.scripted = true;
+            return;
+        }
         if session.cwd.is_none()
             && let Some(cwd) = find_str(&value, "cwd", 0)
         {
