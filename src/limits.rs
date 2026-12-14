@@ -4,7 +4,6 @@ use chrono::{DateTime, Datelike, Duration, Local, NaiveTime, TimeZone};
 use regex::Regex;
 
 pub const COMMON_PATTERNS: &[&str] = &[
-    r"(?i)usage limit",
     r"(?i)hit your (?:[\w-]+ ){0,3}limit",
     r"(?i)\blimit reached",
     r"(?i)rate[- ]limit(?:ed| exceeded| reached)",
