@@ -514,7 +514,7 @@ mod tests {
     fn reads_codex_rollout() {
         let dir = tempfile::tempdir().unwrap();
         let body = [
-            r#"{"type":"session_meta","payload":{"cwd":"/tmp/y","id":"1"}}"#,
+            r#"{"type":"session_meta","payload":{"cwd":"/tmp/y","id":"1","source":"cli"}}"#,
             r#"{"type":"response_item","payload":{"type":"message","role":"user","content":[{"type":"input_text","text":"<environment_context>x</environment_context>"}]}}"#,
             r#"{"type":"response_item","payload":{"type":"message","role":"user","content":[{"type":"input_text","text":"research how other agents report usage limits"}]}}"#,
         ]
@@ -522,6 +522,18 @@ mod tests {
         let s = read_file(&write(dir.path(), "r.jsonl", &body)).unwrap();
         assert_eq!(s.users, ["research how other agents report usage limits"]);
         assert_eq!(s.cwd.as_deref(), Some(Path::new("/tmp/y")));
+
+        let child = [
+            r#"{"type":"session_meta","payload":{"id":"child","cwd":"/home/me/app","source":{"subagent":{"thread_spawn":{"parent_thread_id":"parent","depth":1}}}}}"#,
+            r#"{"type":"response_item","payload":{"type":"message","role":"user","content":[{"type":"input_text","text":"Read src/invoices/ and list every function that builds a table row"}]}}"#,
+        ];
+        for metadata in [
+            child[0].to_string(),
+            child[0].replace(r#""cwd":"/home/me/app","#, ""),
+        ] {
+            let body = [metadata.as_str(), child[1]].join("\n");
+            assert!(read_file(&write(dir.path(), "child.jsonl", &body)).is_none());
+        }
     }
 
     #[test]
