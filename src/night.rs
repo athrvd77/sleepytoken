@@ -335,6 +335,9 @@ pub fn run(cfg: &Config, opts: Options) -> Result<()> {
         task_list.push(t);
     }
     for pin in take_queue() {
+        if opts.prompt.as_deref().map(str::trim) == Some(pin.as_str()) {
+            continue;
+        }
         let t = tasks::pinned(
             &pin,
             "You pinned this with `sleepytoken pin`.",
